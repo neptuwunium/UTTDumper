@@ -1,5 +1,6 @@
 #pragma once
 
+#include <climits>
 #include <version.h>
 #include <transfer.h>
 #include <native_object.h>

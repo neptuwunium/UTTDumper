@@ -23,6 +23,6 @@ namespace UTTD {
 		std::unique_ptr<Info> m_info;
 	};
 
-	static void dumpNodes(const InfoNode& node, std::ofstream& stream);
+	static void dumpNodes(const std::vector<InfoNode>& nodes, std::ofstream& stream);
 	static void dumpBinary(const Unity::ITypeTree& tree, std::ofstream& stream);
 }

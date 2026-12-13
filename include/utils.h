@@ -62,7 +62,6 @@ namespace UTTD {
 		json["Version"] = type.version;
 		json["TypeFlags"] = type.nodeType;
 		json["MetaFlag"] = type.meta;
-		json["SubNodes"] = type.subNodes;
 	}
 
 	static inline void to_json(nlohmann::ordered_json& json, const InfoClass& type) {

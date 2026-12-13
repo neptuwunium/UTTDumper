@@ -6,13 +6,13 @@
 #include <filesystem>
 #include <toml++/toml.hpp>
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 
 #define GetModuleBase(moduleName) reinterpret_cast<uintptr_t>(GetModuleHandleA(moduleName))
 
 #else
-
+#include <fstream>
 #include <dlfcn.h>
 #include <string>
 

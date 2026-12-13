@@ -24,15 +24,14 @@ namespace UTTD {
 		int16_t version;
 		uint8_t nodeType;
 		uint32_t meta;
-		std::vector<std::shared_ptr<InfoNode>> subNodes;
 		struct InfoNode* parent;
 
 		InfoNode(const Unity::ITypeTreeNode& node);
 		InfoNode(const Unity::ITypeTreeNode& node, InfoNode* parent);
 
-		void hash(std::shared_ptr<MD4> md4);
+		void hash(std::shared_ptr<MD4> md4) const;
 
-		static std::shared_ptr<InfoNode> s_rootNode(const Unity::ITypeTree& typeTree);
+		static std::shared_ptr<std::vector<InfoNode>> s_rootNode(const Unity::ITypeTree& typeTree);
 	};
 
 	struct InfoClass {
@@ -50,8 +49,8 @@ namespace UTTD {
 		bool isSealed;
 		bool isEditorOnly;
 		bool isStripped;
-		std::shared_ptr<InfoNode> editorRootNode;
-		std::shared_ptr<InfoNode> releaseRootNode;
+		std::shared_ptr<std::vector<InfoNode>> editorRootNode;
+		std::shared_ptr<std::vector<InfoNode>> releaseRootNode;
 
 		InfoClass(Unity::IRTTI& rtti);
 

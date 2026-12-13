@@ -45,14 +45,13 @@ namespace UTTD {
         version = node.version();
         nodeType = static_cast<uint8_t>(node.nodeType());
         meta = static_cast<uint32_t>(node.meta());
-        subNodes = std::vector<std::shared_ptr<UTTD::InfoNode>>();
     }
     
     InfoNode::InfoNode(const Unity::ITypeTreeNode& node, InfoNode* parent) : InfoNode(node) {
         this->parent = parent;
     }
 
-    void InfoNode::hash(std::shared_ptr<MD4> md4) {
+    void InfoNode::hash(std::shared_ptr<MD4> md4) const {
         std::vector<uint8_t> vec;
 
         vec.assign(type.begin(), type.end());
@@ -63,10 +62,6 @@ namespace UTTD {
         md4->update((int32_t)nodeType);
         md4->update((int32_t)version);
         md4->update((int32_t)(meta & 0x4000));
-
-        for (const std::shared_ptr<InfoNode>& i : subNodes) {
-            i->hash(md4);
-        }
     }
     
     std::vector<InfoString> InfoString::s_makeList(const Unity::CommonString& commonString) {
@@ -124,26 +119,14 @@ namespace UTTD {
         return result;
     }
 
-    std::shared_ptr<InfoNode> InfoNode::s_rootNode(const Unity::ITypeTree& typeTree) {
+    std::shared_ptr<std::vector<InfoNode>> InfoNode::s_rootNode(const Unity::ITypeTree& typeTree) {
         std::vector<std::shared_ptr<Unity::ITypeTreeNode>> nodes = typeTree.nodes();
-        const Unity::ITypeTreeNode& rootNode = *nodes[0];
 
-        std::shared_ptr<InfoNode> root = std::make_shared<InfoNode>(rootNode);
-
-        InfoNode* iter = root.get();
-        for (int32_t i = 1; i < nodes.size(); i++) {
-            const Unity::ITypeTreeNode& treeNode = *nodes[i];
-
-            while (treeNode.level() <= iter->level) {
-                iter = iter->parent;
-            }
-
-            std::shared_ptr<InfoNode> node = std::make_shared<InfoNode>(treeNode, iter);
-
-            iter->subNodes.emplace_back(node);
-            iter = node.get();
+        auto ourNodes = std::make_shared<std::vector<InfoNode>>();
+        for (const auto& node : nodes) {
+            ourNodes->emplace_back(*node);
         }
 
-        return root;
+        return ourNodes;
     }
 }

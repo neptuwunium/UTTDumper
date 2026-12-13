@@ -21,9 +21,9 @@
 #	produce: Object::Produce RVA.
 
 [engine]
-name = "dummy"
+name = "unity"
 
-[dummy]
+[unity]
 delay = 0
 binary = "UnityPlayer.dll"
 output_dir = ""
@@ -31,7 +31,7 @@ transfer = 256
 json_dump = true
 text_dump = true
 binary_dump = true
-exclude = [1, 2, 3, 4]
+exclude = []
 version = 0xF07E30
 common_strings = 0x167EA90
 rtti = 0x19E0A00

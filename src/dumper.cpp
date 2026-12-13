@@ -28,7 +28,6 @@ namespace UTTD
 		if (m_engine.options().jsonDump) {
 			dumpClassesJson();
 			dumpHashesJson();
-			dumpInfoJson();
 		}
 
 		if (m_engine.options().textDump) {
@@ -55,16 +54,6 @@ namespace UTTD
 	}
 
 	void Dumper::dumpInfoJson() const {
-		std::cout << "Writing information json..." << std::endl;
-
-		std::filesystem::path outDirectory(m_engine.options().outputDirectory);
-		std::ofstream os(outDirectory / "info.json");
-
-		nlohmann::ordered_json json;
-
-		to_json(json, *m_info);
-
-		os << std::setfill('\t') << std::setw(1) << json;
 	}
 
 	void Dumper::dumpClassesJson() const {
@@ -103,7 +92,9 @@ namespace UTTD
 				std::stringstream ss;
 
 				std::shared_ptr<MD4> md4 = std::make_shared<MD4>();
-				cls.releaseRootNode->hash(md4);
+				for (const auto &node : *cls.releaseRootNode) {
+					node.hash(md4);
+				}
 				std::vector<uint8_t> hash = md4->digest();
 				for (int i = 0; i < hash.size(); i++) {
 					ss << std::format("{:02X}", hash[i]);
@@ -206,7 +197,7 @@ namespace UTTD
 
 			std::cout << std::format("[{0}] Base: {1}::{2}, {3}, {4}", typeCount, iter.nameSpace, iter.name, iter.module, iter.typeID) << std::endl;
 
-			std::shared_ptr<InfoNode> tree = (int32_t)(transfer & Unity::TransferInstruction::SerializeGameRelease) != 0 ? iter.releaseRootNode : iter.editorRootNode;
+			std::shared_ptr<std::vector<InfoNode>> tree = (int32_t)(transfer & Unity::TransferInstruction::SerializeGameRelease) != 0 ? iter.releaseRootNode : iter.editorRootNode;
 			if (tree.get() != nullptr) {
 				dumpNodes(*tree, os);
 			}
@@ -290,25 +281,21 @@ namespace UTTD
 		os <= typeCount;
 	}
 
-	static void dumpNodes(const InfoNode& node, std::ofstream& stream) {
-		for (int32_t i = 0; i < node.level; i++) {
-			stream << '\t';
-		}
-
-		stream << std::format("{0} {1} // ByteSize{{{2}}}, Index{{{3}}}, Version{{{4}}}, IsArray{{{5}}}, MetaFlag{{{6}}}\r\n", 
-			node.type, 
-			node.name, 
-			std::format("{:x}", (uint32_t)node.byteSize), 
-			std::format("{:x}", node.index),
-			std::format("{:x}", node.version),
-			std::format("{:x}", node.nodeType),
-			std::format("{:x}", node.meta)
-		);
-
-		if (!node.subNodes.empty()) {
-			for (std::shared_ptr<InfoNode> sub : node.subNodes) {
-				dumpNodes(*sub, stream);
+	static void dumpNodes(const std::vector<InfoNode> &nodes, std::ofstream& stream) {
+		for (const auto& node : nodes) {
+			for (int32_t i = 0; i < node.level; i++) {
+				stream << '\t';
 			}
+
+			stream << std::format("{0} {1} // ByteSize{{{2}}}, Index{{{3}}}, Version{{{4}}}, IsArray{{{5}}}, MetaFlag{{{6}}}\r\n",
+				node.type,
+				node.name,
+				std::format("{:x}", (uint32_t)node.byteSize),
+				std::format("{:x}", node.index),
+				std::format("{:x}", node.version),
+				std::format("{:x}", node.nodeType),
+				std::format("{:x}", node.meta)
+			);
 		}
 	}
 	
