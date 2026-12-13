@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Neptuwunium
+SPDX-FileCopyrightText: 2024 Razmoth
+
+SPDX-License-Identifier: MIT
+-->
+
 # UTTDumper
 A tool to help with Unity type trees
 

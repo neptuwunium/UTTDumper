@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2026 Neptuwunium
+// SPDX-FileCopyrightText: 2024 Razmoth
+//
+// SPDX-License-Identifier: MIT
+
 #include <native_object.h>
 #include <rtti.h>
 
